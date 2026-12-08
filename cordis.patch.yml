@@ -1,0 +1,86 @@
+# dsh-voice-llm bundle layer: the speech registry, this plugin's own llm-follow / llm-fixed
+# SpeechProviders, and the voice UI (client.js: hold-to-talk mic + dictation / voice-message bar).
+#
+# Differences from @deepseek-ai/dsh-experimental-voice-input-bundle:
+#   1. speech-to-text defaultProvider is llm-follow (upstream defaults to sensevoice-local);
+#   2. speech-to-text-sensevoice is not enabled — this plugin loads the model itself, in a separate
+#      subprocess, so a native segfault takes down only that subprocess, never the DSH main process;
+#   3. the stock mic UI (ui-voice-input) is not enabled: it inserts text once, only after ASR *and*
+#      cleanup finish, leaving the composer empty for 1.0-1.5 s. client.js inserts raw text first,
+#      then replaces it in place.
+#   4. one extra insert for voice-llm itself.
+# If the upstream voice-input-bundle is enabled at the same time, the first two ids collide (both
+# insert speech-to-text / api-speech-to-text); drop those two inserts and keep only voice-llm.
+- insert:
+    - id: speech-to-text
+      name: '@deepseek-ai/dsh-experimental-speech-to-text'
+      config:
+        defaultProvider: llm-follow
+    # Keep the Remote provider: companion apps and the settings page still call speech/transcribe.
+    - id: api-speech-to-text
+      name: '@deepseek-ai/dsh-experimental-api-speech-to-text'
+    # Stock mic disabled: the voice UI comes from this plugin's client.js.
+    # To go back to the stock UI, uncomment the entry below and remove dsh.client from package.json.
+    # - id: ui-voice-input
+    #   name: '@deepseek-ai/dsh-experimental-client-ui-voice-input'
+    - id: voice-llm
+      name: dsh-voice-llm
+      config:
+        # ---- ASR: sherpa-onnx SenseVoice int8 + Silero VAD, in a separate subprocess ----
+        # Spawned with ELECTRON_RUN_AS_NODE=1 and talked to over 127.0.0.1 on a random port behind a
+        # 64-hex bearer token. A crash only loses the current utterance; the next one respawns it.
+        # Measured on a 4.34 s Chinese clip: faster-whisper small 1300-1550 ms -> SenseVoice
+        # 150-240 ms warm (the first utterance of a session pays ~0.9-1.2 s for the 229 MiB model).
+        asrMode: sensevoice
+        # Empty = auto-detect <DSH_HOME>/speech-models/sensevoice and the host's sherpa-onnx-node.
+        asrModelDir: ''
+        asrSherpaDir: ''
+        # 4 threads: 14 s clip 514 -> 331 ms, 30 s 1262 -> 850 ms; 6 threads adds nothing.
+        asrNumThreads: 4
+        asrLoadTimeoutMs: 30000
+        # Optional HTTP fallback: POST {audio_b64, language} to a local faster-whisper service.
+        # Off by default in practice — point asrUrl at your own server if you run one.
+        asrHttpFallback: true
+        asrUrl: http://127.0.0.1:9881/asr
+        asrTimeoutMs: 30000
+        # ---- Three ways to speak ----
+        # Keyboard hold-to-talk: hold the key to record, release to insert, Esc to throw away.
+        # Pressing any other key while held counts as a shortcut (Ctrl+C), so it never records.
+        hotkey: Control
+        # Dictation silence threshold (ms). A pause longer than this flushes the sentence to the
+        # composer. Lower = text appears sooner, but words get split more often.
+        # As of 0.6.0 the cut is decided by Silero VAD inside the subprocess (silero_vad.onnx); it
+        # falls back to the frontend peak-volume heuristic when VAD is unavailable.
+        vadSilenceMs: 700
+        # Anti-fragmentation: a speech run must last at least this long (ms) before dictation is
+        # allowed to cut it loose and put it on screen. Keeps mid-sentence breaths from becoming
+        # 1-2 character stubs. Only consulted by the Silero VAD path (0.6.0).
+        vadSegmentMinMs: 320
+        # Voice-message undo window (ms): after you stop talking the draft sends itself when the
+        # countdown ends. 0 = never auto-send.
+        messageAutoSendMs: 4000
+        # ---- LLM cleanup ----
+        polish: true
+        # Reasoning effort. off = no thinking (first token 214-604 ms in the real host); auto = leave
+        # it to the adapter (DeepSeek defaults to high, 2.0-2.4 s first token). The plugin probes the
+        # route's supported levels first and degrades to low when off is rejected.
+        polishEffort: off
+        # Budget for the one-shot path (stock UI / Remote / companion apps), where nothing is on
+        # screen while waiting: real cleanup median is 1067 ms, so past 1.2 s it is a dead route.
+        polishTimeoutMs: 1200
+        # Budget for the second stage of the two-stage mic: the raw text is already visible, so
+        # waiting a few seconds costs nothing and beats falling back to unpolished text.
+        stage2TimeoutMs: 4000
+        # A failing route is skipped for this long instead of being retried every sentence.
+        routeCooldownMs: 120000
+        # Race the "current model" against the fast route; the first acceptable answer wins.
+        hedge: true
+        fastProvider: deepseek-official
+        # Keep deepseek-chat: deepseek-flash thinks, first token 2.1-7.4 s, sometimes empty output.
+        fastModel: deepseek-chat
+        # llm-fixed only; empty falls back to fastProvider/fastModel.
+        llmProvider: ''
+        llmModel: ''
+        maxOutputChars: 2000
+        # One line per stage in <DSH_HOME>/logs/voice-llm.log.
+        log: true

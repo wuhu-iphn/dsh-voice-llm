@@ -1,0 +1,68 @@
+{
+  "name": "dsh-voice-llm",
+  "version": "0.6.1",
+  "description": "Voice typing for DSH: hold-to-talk, Silero VAD dictation and voice messages, with SenseVoice ASR in an isolated subprocess (~380 ms) and in-place LLM cleanup.",
+  "type": "module",
+  "main": "dsh/index.js",
+  "exports": {
+    ".": "./dsh/index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dsh/**/*.js",
+    "dsh/**/*.mjs",
+    "dsh/README.md",
+    "client.js",
+    "cordis.patch.yml"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "speech-to-text",
+    "asr",
+    "sensevoice",
+    "sherpa-onnx",
+    "voice-input",
+    "dictation",
+    "voice-message",
+    "push-to-talk",
+    "llm"
+  ],
+  "author": "wuhu-iphn",
+  "license": "MIT",
+  "homepage": "https://github.com/wuhu-iphn/dsh-voice-llm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wuhu-iphn/dsh-voice-llm.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wuhu-iphn/dsh-voice-llm/issues"
+  },
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

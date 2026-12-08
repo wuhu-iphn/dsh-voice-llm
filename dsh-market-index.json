@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "title": {
+    "en": "dsh-voice-llm",
+    "zh": "dsh-voice-llm 插件源"
+  },
+  "description": {
+    "en": "Voice typing for DeepSeek Harness: hold to talk, dictation and voice messages.",
+    "zh": "给 DeepSeek Harness 的语音输入：按住说话、听写、语音消息。"
+  },
+  "metadata": {
+    "categories": {
+      "voice": {
+        "title": {
+          "en": "Voice",
+          "zh": "语音"
+        }
+      }
+    },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "dsh-voice-llm",
+      "title": {
+        "en": "Voice typing (SenseVoice + LLM cleanup)",
+        "zh": "语音输入（SenseVoice + 大模型整理）"
+      },
+      "description": {
+        "en": "Three ways to speak — hold to talk, Silero VAD dictation, voice messages — on top of a two-stage insert: the raw transcript lands in the composer in about 380 ms, then the polished sentence replaces it in place. SenseVoice ASR runs in an isolated subprocess, so a native crash never takes DSH down. One-click model download and a settings form included.",
+        "zh": "三种说话方式（按住说话 / Silero VAD 听写 / 语音消息）+ 两段式插入：约 380ms 原文先上屏，整理好的句子再原地替换。SenseVoice 识别跑在独立子进程里，原生崩溃不会拖垮 DSH。一键下载模型、自带设置页表单。"
+      },
+      "author": "wuhu-iphn",
+      "homepage": "https://github.com/wuhu-iphn/dsh-voice-llm",
+      "repository": {
+        "url": "https://github.com/wuhu-iphn/dsh-voice-llm"
+      },
+      "metadata": {
+        "category": "voice",
+        "keywords": [
+          "voice",
+          "asr",
+          "sensevoice",
+          "speech-to-text",
+          "dictation",
+          "voice-message",
+          "push-to-talk",
+          "vad",
+          "silero",
+          "llm"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "0.6.1",
+          "publishTimestamp": 1796737224,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/wuhu-iphn/dsh-voice-llm",
+            "commit": "57c335c954cfcf4ca2d77f517ea645ac18107b03"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5"
+          }
+        }
+      ]
+    }
+  ]
+}
