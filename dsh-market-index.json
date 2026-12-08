@@ -60,7 +60,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/wuhu-iphn/dsh-voice-llm",
-            "commit": "57c335c954cfcf4ca2d77f517ea645ac18107b03"
+            "commit": "4957620bdf5b615f3daf08642534062a68f3ec18"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.5"
