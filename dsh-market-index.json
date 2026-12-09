@@ -55,12 +55,12 @@
       },
       "versions": [
         {
-          "version": "0.6.1",
-          "publishTimestamp": 1796737224,
+          "version": "0.6.2",
+          "publishTimestamp": 1796836348,
           "source": {
             "type": "git",
             "url": "https://github.com/wuhu-iphn/dsh-voice-llm",
-            "commit": "4957620bdf5b615f3daf08642534062a68f3ec18"
+            "commit": "a202f26dd0ed13c9edb813366c1d623adea1e7a7"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.5"
