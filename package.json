@@ -1,6 +1,6 @@
 {
   "name": "dsh-voice-llm",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Voice typing for DSH: hold-to-talk, Silero VAD dictation and voice messages, with SenseVoice ASR in an isolated subprocess (~380 ms) and in-place LLM cleanup.",
   "type": "module",
   "main": "dsh/index.js",

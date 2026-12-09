@@ -557,7 +557,13 @@ class LocalAsr {
   }
 }
 
-class VoiceLlm {
+/** LLM 偶尔会返回「请提供…」这类索要输入的元话语，冒充校对结果；绝不能上屏。 */
+export function isMetaReply(text) {
+  if (typeof text !== 'string') return false
+  return /请(提供|给出|粘贴|发送|输入)|没有(提供|收到)|未(提供|收到)|校对(内容|文本)|以下是?/.test(text)
+}
+
+export class VoiceLlm {
   constructor(ctx, config) {
     this.ctx = ctx
     this.config = normalizeConfig(config)
@@ -855,9 +861,10 @@ class VoiceLlm {
     return { route, promise, abort: (reason) => controller.abort(reason) }
   }
 
-  /** 润色结果是否可信：非空、长度在原文 30%~300%、且不超过 maxOutputChars。 */
+  /** 润色结果是否可信：非空、非元话语、长度在原文 30%~300%、且不超过 maxOutputChars。 */
   acceptPolished(polished, rawText) {
     if (!polished) return false
+    if (isMetaReply(polished)) return false
     const length = polished.length
     if (length > this.config.maxOutputChars) return false
     if (length < rawText.length * 0.3) return false
@@ -995,6 +1002,8 @@ class VoiceLlm {
     if (!rawText || !this.config.polish || !this.config.llmSystem) {
       return { text: '', route: null, ms: 0 }
     }
+    // 短句润色无收益，且模型容易回「请提供…」元话语；原文直接上屏。
+    if (rawText.length <= 8) return { text: '', route: null, ms: 0 }
     const plan = this.buildPlan(providerId === 'llm-fixed' ? 'llm-fixed' : 'llm-follow')
     if (plan.length === 0) return { text: '', route: null, ms: 0 }
     const polished = await this.runPlan(rawText, plan, signal, effective)

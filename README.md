@@ -78,7 +78,7 @@ Pick one:
 0. **Plugin market (easiest)** — Plugins → Experimental plugins → enable *Custom plugin indexes* →
    Discover → Index sources → add `https://raw.githubusercontent.com/wuhu-iphn/dsh-voice-llm/main/dsh-market-index.json`
    → install **Voice typing (SenseVoice + LLM cleanup)** from the list.
-1. **Tarball** — download `dsh-voice-llm-0.6.1.tgz` from [Releases](https://github.com/wuhu-iphn/dsh-voice-llm/releases)
+1. **Tarball** — download `dsh-voice-llm-0.6.2.tgz` from [Releases](https://github.com/wuhu-iphn/dsh-voice-llm/releases)
    and install it via Plugins → Add plugin.
 2. **Git** — `dsh plugin --profile <profile> add git+https://github.com/wuhu-iphn/dsh-voice-llm.git`
    (pins nothing; the market index pins a commit).
@@ -204,6 +204,10 @@ curl -s -X POST http://127.0.0.1:<port>/dsh-voice-llm/polish \
    ├─ platform.mjs       supported-platform allowlist
    └─ README.md          per-option reference and log format
 ```
+
+## Changelog
+
+- **0.6.2**: Fixed a rare case where the cleanup model returned a meta reply such as "请提供需要校对的那段语音转写内容。" instead of the polished text, and that reply was inserted into the composer. Transcripts of 8 characters or fewer now skip cleanup entirely; meta replies on longer transcripts are discarded so the raw text stays.
 
 ## License
 

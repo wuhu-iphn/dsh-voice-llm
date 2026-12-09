@@ -73,7 +73,7 @@
 0. **插件市场（最省事）** —— Plugins → Experimental plugins → 打开 *Custom plugin indexes* →
    Discover → Index sources 加 `https://raw.githubusercontent.com/wuhu-iphn/dsh-voice-llm/main/dsh-market-index.json`
    → 在列表里装「语音输入（SenseVoice + 大模型整理）」。
-1. **Tarball** —— 从 [Releases](https://github.com/wuhu-iphn/dsh-voice-llm/releases) 下 `dsh-voice-llm-0.6.1.tgz`，
+1. **Tarball** —— 从 [Releases](https://github.com/wuhu-iphn/dsh-voice-llm/releases) 下 `dsh-voice-llm-0.6.2.tgz`，
    用 Plugins → Add plugin 装。
 2. **Git** —— `dsh plugin --profile <profile> add git+https://github.com/wuhu-iphn/dsh-voice-llm.git`
    （不锁版本；市场索引会锁到具体 commit）。
@@ -203,6 +203,10 @@ curl -s -X POST http://127.0.0.1:<port>/dsh-voice-llm/polish \
    ├─ platform.mjs       平台白名单
    └─ README.md          逐项配置与日志格式
 ```
+
+## 更新记录
+
+- **0.6.2**：修复大模型偶尔把「请提供需要校对的那段语音转写内容。」这类索要输入的元话语当作润色结果上屏的问题。8 字以内的短句不再调用润色，原文直接上屏；其余情况遇到元话语自动丢弃该次润色结果、保留原文。
 
 ## 许可
 
